@@ -1,6 +1,7 @@
 <?php
 // listar.php - GET: devuelve todos los egresos (más recientes primero)
-require "conexion.php";
+require __DIR__ . "/../conexion.php";
+require __DIR__ . "/validar_egreso.php";
 exigir_metodo("GET");
 
 try {

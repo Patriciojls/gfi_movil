@@ -1,6 +1,7 @@
 <?php
 // eliminar.php?id=1 - DELETE: elimina un egreso por su id
-require "conexion.php";
+require __DIR__ . "/../conexion.php";
+require __DIR__ . "/validar_egreso.php";
 exigir_metodo("DELETE");
 
 $id = $_GET["id"] ?? null;

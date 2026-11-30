@@ -1,6 +1,7 @@
 <?php
 // actualizar.php - PUT: modifica un egreso existente (recibe JSON con id)
-require "conexion.php";
+require __DIR__ . "/../conexion.php";
+require __DIR__ . "/validar_egreso.php";
 exigir_metodo("PUT");
 
 $d = json_decode(file_get_contents("php://input"), true);

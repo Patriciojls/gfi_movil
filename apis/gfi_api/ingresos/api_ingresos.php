@@ -10,20 +10,8 @@
  *  - DELETE -> Eliminar ingreso por ?id_ingreso=X
  */
 
-// Encabezados HTTP y CORS
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-header('Content-Type: application/json; charset=UTF-8');
-
-// Responder inmediatamente si es una petición OPTIONS (Preflight de navegadores/Flutter)
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
-}
-
-// Conexión a la base de datos MySQL (PDO)
-require_once 'conexion.php';
+// Conexión compartida: encabezados JSON/CORS, preflight OPTIONS y $pdo
+require_once __DIR__ . '/../conexion.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 
@@ -37,7 +25,7 @@ try {
 
             if ($id !== null && $id !== false) {
                 // Consultar un solo registro por ID
-                $stmt = $conexion->prepare("SELECT * FROM ingresos WHERE id_ingreso = :id");
+                $stmt = $pdo->prepare("SELECT * FROM ingresos WHERE id_ingreso = :id");
                 $stmt->execute([':id' => $id]);
                 $ingreso = $stmt->fetch();
 
@@ -58,7 +46,7 @@ try {
 
             } else {
                 // Consultar todos los registros (ordenados del más reciente al más antiguo)
-                $stmt = $conexion->prepare("SELECT * FROM ingresos ORDER BY fecha DESC, id_ingreso DESC");
+                $stmt = $pdo->prepare("SELECT * FROM ingresos ORDER BY fecha DESC, id_ingreso DESC");
                 $stmt->execute();
                 $ingresos = $stmt->fetchAll();
 
@@ -113,7 +101,7 @@ try {
             // Inserción con sentencia preparada
             $sql = "INSERT INTO ingresos (fecha, categoria, descripcion, monto) 
                     VALUES (:fecha, :categoria, :descripcion, :monto)";
-            $stmt = $conexion->prepare($sql);
+            $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 ':fecha' => $fecha,
                 ':categoria' => $categoria,
@@ -121,7 +109,7 @@ try {
                 ':monto' => $monto
             ]);
 
-            $idGenerado = (int)$conexion->lastInsertId();
+            $idGenerado = (int)$pdo->lastInsertId();
 
             http_response_code(201);
             echo json_encode([
@@ -162,7 +150,7 @@ try {
             }
 
             // Verificar si el registro existe en la base de datos
-            $checkStmt = $conexion->prepare("SELECT id_ingreso FROM ingresos WHERE id_ingreso = :id");
+            $checkStmt = $pdo->prepare("SELECT id_ingreso FROM ingresos WHERE id_ingreso = :id");
             $checkStmt->execute([':id' => $id]);
             if ($checkStmt->rowCount() === 0) {
                 http_response_code(404);
@@ -201,7 +189,7 @@ try {
             $sql = "UPDATE ingresos 
                     SET fecha = :fecha, categoria = :categoria, descripcion = :descripcion, monto = :monto 
                     WHERE id_ingreso = :id";
-            $stmt = $conexion->prepare($sql);
+            $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 ':fecha' => $fecha,
                 ':categoria' => $categoria,
@@ -240,7 +228,7 @@ try {
             }
 
             // Verificar si el registro existe
-            $checkStmt = $conexion->prepare("SELECT id_ingreso FROM ingresos WHERE id_ingreso = :id");
+            $checkStmt = $pdo->prepare("SELECT id_ingreso FROM ingresos WHERE id_ingreso = :id");
             $checkStmt->execute([':id' => $id]);
             if ($checkStmt->rowCount() === 0) {
                 http_response_code(404);
@@ -252,7 +240,7 @@ try {
             }
 
             // Eliminar con sentencia preparada
-            $stmt = $conexion->prepare("DELETE FROM ingresos WHERE id_ingreso = :id");
+            $stmt = $pdo->prepare("DELETE FROM ingresos WHERE id_ingreso = :id");
             $stmt->execute([':id' => $id]);
 
             http_response_code(200);

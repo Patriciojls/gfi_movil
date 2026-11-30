@@ -1,6 +1,7 @@
 <?php
 // ver.php?id=1 - GET: devuelve un egreso por su id
-require "conexion.php";
+require __DIR__ . "/../conexion.php";
+require __DIR__ . "/validar_egreso.php";
 exigir_metodo("GET");
 
 $id = $_GET["id"] ?? null;

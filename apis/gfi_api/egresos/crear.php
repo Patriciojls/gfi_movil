@@ -1,6 +1,7 @@
 <?php
 // crear.php - POST: registra un nuevo egreso (recibe JSON)
-require "conexion.php";
+require __DIR__ . "/../conexion.php";
+require __DIR__ . "/validar_egreso.php";
 exigir_metodo("POST");
 
 $d = json_decode(file_get_contents("php://input"), true);
