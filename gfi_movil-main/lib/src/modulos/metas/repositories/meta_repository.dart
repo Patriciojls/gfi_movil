@@ -1,42 +1,27 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:gfi_movil/src/config/api_cliente.dart';
 import '../models/meta_model.dart';
-import 'package:gfi_movil/src/config/api_config.dart';
 
+/// Se comunica con la API de metas a través de route.php (con token JWT).
+///   route.php?controller=metas&action=index|show|create|update|delete
 class MetaRepository {
-  // La dirección se toma de ApiConfig (lib/src/config/api_config.dart)
-  final String baseUrl = ApiConfig.metas;
-
   Future<List<MetaModel>> obtenerMetas() async {
-    final response = await http.get(Uri.parse(baseUrl));
-    if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
-      return data.map((item) => MetaModel.fromJson(item)).toList();
-    } else {
-      throw Exception('Error al cargar las metas de ahorro');
-    }
+    final data = await ApiCliente.pedir('GET', 'metas', 'index');
+    final lista = data is List ? data : const [];
+    return lista.map((item) => MetaModel.fromJson(Map<String, dynamic>.from(item))).toList();
   }
 
   Future<bool> crearMeta(MetaModel meta) async {
-    final response = await http.post(
-      Uri.parse(baseUrl),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(meta.toJson()),
-    );
-    return response.statusCode == 201;
+    final r = await ApiCliente.enviar('POST', 'metas', 'create', datos: meta.toJson());
+    return r.codigo == 201;
   }
 
   Future<bool> actualizarMeta(MetaModel meta) async {
-    final response = await http.put(
-      Uri.parse(baseUrl),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode(meta.toJson()),
-    );
-    return response.statusCode == 200;
+    final r = await ApiCliente.enviar('PUT', 'metas', 'update', id: meta.id, datos: meta.toJson());
+    return r.ok;
   }
 
   Future<bool> eliminarMeta(int id) async {
-    final response = await http.delete(Uri.parse('$baseUrl?id=$id'));
-    return response.statusCode == 200;
+    final r = await ApiCliente.enviar('DELETE', 'metas', 'delete', id: id);
+    return r.ok;
   }
 }

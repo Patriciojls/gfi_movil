@@ -1,23 +1,19 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:gfi_movil/src/modulos/ingresos/models/ingreso_model.dart';
-import 'package:http/http.dart' as http;
-import 'package:gfi_movil/src/config/api_config.dart';
+import 'package:gfi_movil/src/config/api_cliente.dart';
 import 'package:quickalert/quickalert.dart';
 
 class IngresoRepository {
-  // Endpoint de la API de ingresos
-  // La dirección se toma de ApiConfig (lib/src/config/api_config.dart)
-  final String url = ApiConfig.ingresos;
+  // Las peticiones van a route.php?controller=ingresos (con token JWT, ver ApiCliente)
 
   // Método que permite obtener todos los ingresos por medio de la API
   Future<IngresoModel> getAllIngresos() async {
-    final response = await http.get(Uri.parse(url));
-    if (response.statusCode == 200) {
-      return IngresoModel.fromJson(json.decode(response.body));
-    } else {
-      throw Exception("Error al obtener los ingresos: ${response.statusCode}");
+    final r = await ApiCliente.enviar('GET', 'ingresos', 'index');
+    if (r.ok) {
+      return IngresoModel.fromJson(r.cuerpo);
     }
+    throw ApiException(r.codigo,
+        r.mensaje.isEmpty ? "Error al obtener los ingresos: ${r.codigo}" : r.mensaje);
   }
 
   // Método que permite eliminar un ingreso por medio de la API
@@ -47,13 +43,13 @@ class IngresoRepository {
     }
 
     try {
-      final response = await http.delete(Uri.parse("$url?id_ingreso=$id"));
+      final r = await ApiCliente.enviar('DELETE', 'ingresos', 'delete', id: id);
 
       if (!context.mounted) {
         return false;
       }
 
-      if (response.statusCode == 200) {
+      if (r.ok) {
         await QuickAlert.show(
           context: context,
           type: QuickAlertType.success,
@@ -67,7 +63,7 @@ class IngresoRepository {
           context: context,
           type: QuickAlertType.error,
           title: "Error",
-          text: "No se pudo eliminar el ingreso.",
+          text: r.mensaje.isEmpty ? "No se pudo eliminar el ingreso." : r.mensaje,
           confirmBtnColor: Colors.red,
         );
         return false;
@@ -93,23 +89,16 @@ class IngresoRepository {
     bool esCreacion = ingreso.idIngreso == null;
 
     try {
-      final response = await (esCreacion
-          ? http.post(
-              Uri.parse(url),
-              headers: {"Content-Type": "application/json"},
-              body: jsonEncode(ingreso.toJson()),
-            )
-          : http.put(
-              Uri.parse("$url?id_ingreso=${ingreso.idIngreso}"),
-              headers: {"Content-Type": "application/json"},
-              body: jsonEncode(ingreso.toJson()),
-            ));
+      final r = await (esCreacion
+          ? ApiCliente.enviar('POST', 'ingresos', 'create', datos: ingreso.toJson())
+          : ApiCliente.enviar('PUT', 'ingresos', 'update',
+              id: ingreso.idIngreso, datos: ingreso.toJson()));
 
       if (!context.mounted) {
         return false;
       }
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (r.ok) {
         await QuickAlert.show(
           context: context,
           type: QuickAlertType.success,
@@ -125,7 +114,7 @@ class IngresoRepository {
           context: context,
           type: QuickAlertType.error,
           title: esCreacion ? "Error al registrar" : "Error al actualizar",
-          text: "No se pudo realizar la operación.",
+          text: r.mensaje.isEmpty ? "No se pudo realizar la operación." : r.mensaje,
           confirmBtnColor: Colors.red,
         );
         return false;

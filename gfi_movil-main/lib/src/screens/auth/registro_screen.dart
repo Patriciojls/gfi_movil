@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:gfi_movil/src/config/auth_repository.dart';
 
 class RegistroScreen extends StatefulWidget {
   const RegistroScreen({super.key});
@@ -17,18 +18,36 @@ class _RegistroScreenState extends State<RegistroScreen> {
   final TextEditingController _confirmPassController = TextEditingController();
 
   bool _isPasswordVisible = false;
+  bool _cargando = false;
 
-  // Método para registrar al usuario
-  void _registrarUsuario() {
-    if (_formKey.currentState!.validate()) {
-      // Si todo es válido, por ahora solo mostramos un mensaje y regresamos al login
+  // Crea la cuenta en la API (route.php -> registro) y regresa al login
+  Future<void> _registrarUsuario() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _cargando = true);
+    try {
+      final mensaje = await AuthRepository().registrar(
+        _nombreController.text,
+        _correoController.text,
+        _passController.text,
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('¡Cuenta creada con éxito! Inicia sesión.'),
-          backgroundColor: Color(0xFFFF9800),
+        SnackBar(
+          content: Text(mensaje.isEmpty ? '¡Cuenta creada con éxito! Inicia sesión.' : mensaje),
+          backgroundColor: const Color(0xFFFF9800),
         ),
       );
       Navigator.of(context).pushReplacementNamed('/login_screen');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _cargando = false);
+      final mensaje = e.toString().startsWith('ClientException')
+          ? 'No se pudo conectar con el servidor. Revisa que XAMPP esté encendido.'
+          : e.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensaje), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -134,7 +153,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                           SizedBox(
                             height: 50,
                             child: ElevatedButton(
-                              onPressed: _registrarUsuario,
+                              onPressed: _cargando ? null : _registrarUsuario,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFFF9800),
                                 foregroundColor: Colors.black,

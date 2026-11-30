@@ -1,6 +1,7 @@
 // Pruebas básicas de los modelos de GFI.
 // Ejecutar con: flutter test
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gfi_movil/src/config/api_config.dart';
 import 'package:gfi_movil/src/modulos/deudas/models/deuda.dart';
 import 'package:gfi_movil/src/modulos/egresos/models/egreso.dart';
 import 'package:gfi_movil/src/modulos/ingresos/models/ingreso_model.dart';
@@ -63,5 +64,14 @@ void main() {
     expect(egreso.monto, 1200.0);
     expect(egreso.fechaComoDateTime?.month, 11);
     expect(egreso.toJson()['id'], 4);
+  });
+
+  test('ApiConfig: arma la URL de route.php con controller, action e id', () {
+    final uri = ApiConfig.ruta('egresos', 'update', 5);
+    expect(uri.path, endsWith('/gfi_api/app/api/route.php'));
+    expect(uri.queryParameters['controller'], 'egresos');
+    expect(uri.queryParameters['action'], 'update');
+    expect(uri.queryParameters['id'], '5');
+    expect(ApiConfig.ruta('metas', 'index').queryParameters.containsKey('id'), isFalse);
   });
 }

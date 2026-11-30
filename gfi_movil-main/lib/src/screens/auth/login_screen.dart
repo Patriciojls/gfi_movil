@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:gfi_movil/src/config/auth_repository.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,11 +16,26 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  // Método para manejar el inicio de sesión
-  void _iniciarSesion() {
-    if (_formKey.currentState!.validate()) {
-      // Si los campos son válidos, navega al Dashboard
+  bool _cargando = false;
+
+  // Inicia sesión con la API (route.php -> login) y guarda el token JWT
+  Future<void> _iniciarSesion() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _cargando = true);
+    try {
+      await AuthRepository().login(_usernameController.text, _passwordController.text);
+      if (!mounted) return;
       Navigator.of(context).pushReplacementNamed('/dashboard');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _cargando = false);
+      final mensaje = e.toString().startsWith('ClientException')
+          ? 'No se pudo conectar con el servidor. Revisa que XAMPP esté encendido.'
+          : e.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensaje), backgroundColor: Colors.red),
+      );
     }
   }
 
@@ -164,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: double.infinity,
                             height: 50,
                             child: ElevatedButton(
-                              onPressed: _iniciarSesion,
+                              onPressed: _cargando ? null : _iniciarSesion,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFFF9800),
                                 foregroundColor: Colors.black,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'src/config/api_cliente.dart';
 import 'package:gfi_movil/src/screens/membresia/membresia_screen.dart';
 import 'package:gfi_movil/src/screens/splash_screen/splash_screen.dart';
 import 'src/screens/auth/login_screen.dart';
@@ -22,6 +23,9 @@ class GfiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Permiten regresar al login si el token expira (ver ApiCliente)
+      navigatorKey: ApiCliente.navigatorKey,
+      scaffoldMessengerKey: ApiCliente.mensajeroKey,
       title: 'GFI - Gestión Financiera Integral',
       theme: ThemeData(
         brightness: Brightness.dark,

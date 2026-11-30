@@ -18,3 +18,6 @@ desktop.ini
 # IntelliJ / Android Studio
 .idea/
 *.iml
+
+# Dependencias de Composer (se instalan con: composer install)
+vendor/

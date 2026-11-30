@@ -1,6 +1,6 @@
 # GFI Móvil — Gestión Financiera Integral
 
-Aplicación móvil en **Flutter** para que freelancers y microemprendedores lleven el control de su dinero. Tiene cuatro módulos conectados a una API REST en **PHP + MySQL**:
+Aplicación móvil en **Flutter** para que freelancers y microemprendedores lleven el control de su dinero. Tiene cuatro módulos conectados a una API REST en **PHP + MySQL**, protegida con **JWT**:
 
 | Módulo | Qué hace |
 |---|---|
@@ -9,28 +9,38 @@ Aplicación móvil en **Flutter** para que freelancers y microemprendedores llev
 | **Deudas** | Llevar el control de las deudas, los pagos mensuales y los meses restantes |
 | **Metas de ahorro** | Crear metas y dar seguimiento a su progreso |
 
+Cada usuario inicia sesión y **solo ve y modifica sus propios datos**.
+
 ---
 
 ## Estructura del repositorio
 
 ```
 gfi_movil/
-├── gfi_movil-main/            App Flutter (la única que se ejecuta)
+├── gfi_movil-main/                 App Flutter
 │   └── lib/
-│       ├── main.dart          Rutas de la app
+│       ├── main.dart               Rutas de la app
 │       └── src/
-│           ├── config/        api_config.dart (IP del servidor) y theme.dart
-│           ├── screens/       Splash, login, registro, dashboard, membresía, testimonios
-│           └── modulos/
-│               ├── ingresos/  models · repositories · screens
-│               ├── egresos/
-│               ├── deudas/
-│               └── metas/
-├── apis/gfi_api/              API REST en PHP (se copia a C:\xampp\htdocs)
-│   ├── conexion.php           Conexión única a la base de datos (PDO)
-│   ├── ingresos/  egresos/  deudas/  metas/
-└── bds/gfi_movil_db.sql       Base de datos con las 4 tablas y datos de prueba
+│           ├── config/             api_config.dart (IP), api_cliente.dart (token), sesion.dart, auth_repository.dart
+│           ├── screens/            Splash, login, registro, dashboard, membresía, testimonios
+│           └── modulos/            ingresos · egresos · deudas · metas (models, repositories, screens)
+├── apis/gfi_api/                   API REST en PHP (se copia a C:\xampp\htdocs)
+│   ├── composer.json               firebase/php-jwt + guzzlehttp/guzzle
+│   └── app/
+│       ├── configs/ConexionBD.php  Conexión PDO a gfi_movil_db
+│       ├── models/                 Usuario, Ingreso, Egreso, Deuda, Meta (todo el SQL y las validaciones)
+│       └── api/
+│           ├── route.php           Entrada única: ?controller=...&action=...&id=...
+│           ├── TokenJWT.php        Genera y valida el token (dura 1 hora)
+│           ├── api_login.php       Login -> devuelve el token
+│           ├── api_registro.php    Crear cuenta (sin token)
+│           ├── api_ingresos.php  api_egresos.php  api_deudas.php  api_metas.php
+│           └── controllers/        ClienteApi (Guzzle) + un controlador por módulo
+└── bds/gfi_movil_db.sql            Base de datos con usuarios, las 4 tablas y datos de prueba
 ```
+
+**Flujo de una petición:**
+`App (Flutter)` → `route.php` → `XController` (Guzzle) → `api_modulo.php` (valida el token) → `Modelo` → `MySQL`
 
 ---
 
@@ -39,27 +49,30 @@ gfi_movil/
 ### Requisitos
 - [Flutter](https://docs.flutter.dev/get-started/install) (SDK de Dart 3.x)
 - [XAMPP](https://www.apachefriends.org/) (Apache + MySQL)
+- [Composer](https://getcomposer.org/)
 - En Windows: activar el **Modo de desarrollador** (`start ms-settings:developers`)
 
 ### 1. Base de datos
 1. Enciende **Apache** y **MySQL** en XAMPP.
-2. Abre http://localhost/phpmyadmin, ve a la pestaña **Importar** (sin seleccionar ninguna base) y elige `bds/gfi_movil_db.sql`.
-3. Se crea la base **`gfi_movil_db`** con las tablas `ingresos`, `egresos`, `deudas` y `metas_ahorro`.
+2. Abre http://localhost/phpmyadmin, ve a **Importar** (sin seleccionar ninguna base) y elige `bds/gfi_movil_db.sql`.
+
+Usuarios de prueba:
+
+| Correo | Contraseña |
+|---|---|
+| `demo@gfi.com` | `gfi12345` |
+| `prueba@gfi.com` | `prueba123` |
 
 ### 2. API
-Copia la carpeta `apis/gfi_api` a `C:\xampp\htdocs\`:
-
 ```powershell
 Copy-Item -Recurse -Force "apis\gfi_api" "C:\xampp\htdocs\"
+cd C:\xampp\htdocs\gfi_api
+composer install
 ```
+Debe quedar la carpeta `C:\xampp\htdocs\gfi_api\vendor\`. La carpeta `vendor/` no se sube a GitHub: cada quien la instala con `composer install`.
 
-Para comprobar que funciona, abre en el navegador:
-- http://localhost/gfi_api/ingresos/api_ingresos.php
-- http://localhost/gfi_api/egresos/listar.php
-- http://localhost/gfi_api/deudas/leer.php
-- http://localhost/gfi_api/metas/metas.php
-
-> Si cambias algo dentro de `apis/gfi_api`, vuelve a copiarlo a `htdocs`.
+> Si cambias algo dentro de `apis/gfi_api`, vuelve a copiarlo a `htdocs` (el `vendor` que ya está allí no se borra).
+> Si tu Apache no usa el puerto 80, cambia el `base_uri` en `app/api/controllers/ClienteApi.php`.
 
 ### 3. App
 ```powershell
@@ -67,14 +80,15 @@ cd gfi_movil-main
 flutter pub get
 flutter run -d chrome
 ```
+Inicia sesión con un usuario de prueba.
 
-**Dirección del servidor:** se configura en un solo lugar, `lib/src/config/api_config.dart`:
+**Dirección del servidor:** se configura en `lib/src/config/api_config.dart`:
 
 | Dónde pruebas | Valor de `ipServidor` |
 |---|---|
 | Chrome (Flutter Web) | No importa: usa `localhost` automáticamente |
 | Emulador de Android | `10.0.2.2` |
-| Celular físico | La IPv4 de tu PC (`ipconfig` en la terminal). El celular y la PC deben estar en la misma red Wi-Fi |
+| Celular físico | La IPv4 de tu PC (`ipconfig`). El celular y la PC deben estar en la misma red Wi-Fi |
 
 ### Pruebas
 ```powershell
@@ -84,37 +98,39 @@ flutter test
 
 ---
 
-## Endpoints de la API
+## API
 
-Base: `http://localhost/gfi_api`
+Base: `http://localhost/gfi_api/app/api/route.php`
 
-| Módulo | Método | Endpoint | Descripción |
-|---|---|---|---|
-| Ingresos | GET | `/ingresos/api_ingresos.php` | Lista todos (o uno con `?id_ingreso=X`) |
-| | POST | `/ingresos/api_ingresos.php` | Crea un ingreso |
-| | PUT | `/ingresos/api_ingresos.php?id_ingreso=X` | Actualiza un ingreso |
-| | DELETE | `/ingresos/api_ingresos.php?id_ingreso=X` | Elimina un ingreso |
-| Egresos | GET | `/egresos/listar.php` | Lista todos |
-| | GET | `/egresos/ver.php?id=X` | Consulta uno |
-| | POST | `/egresos/crear.php` | Crea un egreso |
-| | PUT | `/egresos/actualizar.php` | Actualiza (con `id` en el JSON) |
-| | DELETE | `/egresos/eliminar.php?id=X` | Elimina un egreso |
-| Deudas | GET | `/deudas/leer.php` | Lista todas |
-| | POST | `/deudas/crear.php` | Crea una deuda |
-| | PUT | `/deudas/actualizar.php` | Actualiza (con `idDeuda` en el JSON) |
-| | DELETE | `/deudas/eliminar.php` | Elimina (con `idDeuda` en el JSON) |
-| Metas | GET | `/metas/metas.php` | Lista todas |
-| | POST | `/metas/metas.php` | Crea una meta |
-| | PUT | `/metas/metas.php` | Actualiza (con `id` en el JSON) |
-| | DELETE | `/metas/metas.php?id=X` | Elimina una meta |
+1. **Login:** `POST ?controller=login&action=login` con `{"correo": "demo@gfi.com", "contrasena": "gfi12345"}` → devuelve `token`.
+   Para crear una cuenta: `POST ?controller=registro&action=create` con `{"nombre": "...", "correo": "...", "contrasena": "..."}` (no lleva token).
+2. En las demás peticiones se manda el encabezado `Authorization: Bearer <token>` (en Postman: pestaña *Authorization* → *Bearer Token*). El token dura **1 hora**.
 
-Todas las peticiones POST y PUT envían el cuerpo en **JSON** (`Content-Type: application/json`).
+| Acción | Método | URL (`controller` = ingresos, egresos, deudas o metas) |
+|---|---|---|
+| Listar | GET | `?controller=ingresos&action=index` |
+| Ver uno | GET | `?controller=ingresos&action=show&id=1` |
+| Crear | POST | `?controller=ingresos&action=create` + JSON |
+| Actualizar | PUT | `?controller=ingresos&action=update&id=1` + JSON |
+| Eliminar | DELETE | `?controller=ingresos&action=delete&id=1` |
+
+Campos del JSON por módulo:
+
+| Módulo | Campos |
+|---|---|
+| ingresos | `fecha` (AAAA-MM-DD), `categoria`, `descripcion` (opcional), `monto` |
+| egresos | `fecha` (AAAA-MM-DD), `categoria`, `descripcion`, `monto` (> 0) |
+| deudas | `nombreDeuda`, `montoTotal`, `saldoPendiente`, `tasaInteresAnual`, `pagoMensual`, `mesesRestantes`, `fechaProximoPago` |
+| metas | `titulo`, `actual`, `total` (> 0), `fecha` |
+
+Respuestas: `{"status": "success" | "error", "message": "...", "data": ...}` con códigos 200, 201, 400, 401, 404, 405 y 500.
+El detalle de las pruebas está en [`apis/gfi_api/PRUEBAS_API.md`](apis/gfi_api/PRUEBAS_API.md).
 
 ---
 
 ## Tecnologías
 - **App:** Flutter / Dart, paquete `http`
-- **API:** PHP 8 con PDO (sentencias preparadas)
+- **API:** PHP 8 con PDO, `firebase/php-jwt` (JWT) y `guzzlehttp/guzzle`
 - **Base de datos:** MySQL / MariaDB (XAMPP)
 
 ---

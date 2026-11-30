@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gfi_movil/src/config/sesion.dart';
 
 // Colores del tema GFI
 const Color _fondo = Color(0xFF121212);
@@ -77,7 +78,10 @@ class DashboardScreen extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.logout, color: Colors.redAccent),
                 title: const Text("Cerrar sesión", style: TextStyle(color: Colors.redAccent)),
-                onTap: () => Navigator.pushReplacementNamed(context, '/login_screen'),
+                onTap: () {
+                  Sesion.cerrar(); // Se borra el token
+                  Navigator.pushReplacementNamed(context, '/login_screen');
+                },
               ),
               ListTile(
                 leading: const Icon(Icons.card_membership, color: Colors.white),
