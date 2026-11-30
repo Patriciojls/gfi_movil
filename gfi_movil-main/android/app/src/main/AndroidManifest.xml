@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Necesario para conectarse a las APIs de GFI -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="proyecto_de_prueba"
+        android:label="GFI"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

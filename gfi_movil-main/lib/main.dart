@@ -4,10 +4,11 @@ import 'package:gfi_movil/src/screens/splash_screen/splash_screen.dart';
 import 'src/screens/auth/login_screen.dart';
 import 'src/screens/auth/registro_screen.dart';
 import 'src/screens/home/dashboard_screen.dart';
-import 'src/screens/movimientos/ingresos_screen.dart';
-import 'src/screens/movimientos/egresos_screen.dart';
-import 'src/screens/deudas/deudas_screen.dart';
-import 'src/screens/metas/metas_screen.dart';
+// Módulos conectados a la API (lib/src/modulos)
+import 'src/modulos/ingresos/screens/ingreso_screen.dart';
+import 'src/modulos/egresos/screens/egresos_screen.dart';
+import 'src/modulos/deudas/screens/lista_deudas_screen.dart';
+import 'src/modulos/metas/screens/metas_ahorro_screen.dart';
 import 'src/screens/testimonios/testimonios_screen.dart';
 
 void main() {
@@ -37,9 +38,9 @@ class GfiApp extends StatelessWidget {
         '/login_screen': (context) => const LoginScreen(),
         '/registro_screen': (context) => const RegistroScreen(),
         '/dashboard': (context) => const DashboardScreen(),
-        '/ingresos': (context) => const IngresosScreen(),
+        '/ingresos': (context) => const IngresoScreen(),
         '/egresos': (context) => const EgresosScreen(),
-        '/deudas': (context) => const DeudasScreen(),
+        '/deudas': (context) => const ListaDeudasScreen(),
         '/metas': (context) => const MetasAhorroScreen(),
         '/testimonios': (context) => const TestimoniosScreen(),
         '/membresia': (context) => const MembresiaScreen(),
