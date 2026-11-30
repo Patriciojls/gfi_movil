@@ -1,6 +1,6 @@
 -- =====================================================================
 --  GFI - Gestión Financiera Integral
---  Base de datos única: gfi_db
+--  Base de datos de la app móvil: gfi_movil_db
 --  Importar en phpMyAdmin (pestaña "Importar") o desde la consola MySQL.
 -- =====================================================================
 

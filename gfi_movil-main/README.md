@@ -1,17 +1,13 @@
-# proyecto_de_prueba
+# gfi_movil — App Flutter de GFI
 
-A new Flutter project.
+Esta es la aplicación móvil de **Gestión Financiera Integral**, con los módulos de ingresos, egresos, deudas y metas de ahorro.
 
-## Getting Started
+Las instrucciones completas para instalar la base de datos, la API y la app están en el [README principal](../README.md).
 
-This project is a starting point for a Flutter application.
+## Ejecutar rápido
+```powershell
+flutter pub get
+flutter run -d chrome
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+La dirección del servidor se configura en `lib/src/config/api_config.dart`.
