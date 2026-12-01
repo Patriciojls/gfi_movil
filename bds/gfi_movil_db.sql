@@ -14,7 +14,7 @@ USE gfi_movil_db;
 SET NAMES utf8mb4;
 
 -- Si se vuelve a importar, se borran las tablas para no duplicar los datos de prueba
-DROP TABLE IF EXISTS ingresos, egresos, deudas, metas_ahorro, usuario;
+DROP TABLE IF EXISTS reportes, ingresos, egresos, deudas, metas_ahorro, usuario;
 
 -- ---------------------------------------------------------------------
 -- USUARIOS (login con JWT)
@@ -110,3 +110,25 @@ CREATE TABLE metas_ahorro (
 INSERT INTO metas_ahorro (id_usuario, titulo, actual, total, fecha) VALUES
 (1, 'Fondo de emergencia',       1500.00, 10000.00, '2027-06-30'),
 (2, 'Meta del usuario de prueba',   0.00,  2000.00, '2027-01-31');
+
+-- ---------------------------------------------------------------------
+-- Módulo REPORTES (el resumen se calcula con ingresos y egresos del rango)
+-- ---------------------------------------------------------------------
+CREATE TABLE reportes (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  id_usuario      INT NOT NULL,
+  titulo          VARCHAR(100) NOT NULL,
+  tipo            VARCHAR(10)  NOT NULL,   -- ingresos, egresos o balance
+  fecha_inicio    DATE NOT NULL,
+  fecha_fin       DATE NOT NULL,
+  tipo_grafica    VARCHAR(10)  NOT NULL DEFAULT 'barras',   -- barras o circular
+  observaciones   VARCHAR(255) NULL,
+  fecha_creacion  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO reportes (id_usuario, titulo, tipo, fecha_inicio, fecha_fin, tipo_grafica, observaciones) VALUES
+(1, 'Balance de noviembre',  'balance', '2026-11-01', '2026-11-30', 'barras',   'Resumen general del mes'),
+(1, 'Gastos de noviembre',   'egresos', '2026-11-01', '2026-11-30', 'circular', ''),
+(2, 'Reporte del usuario de prueba', 'ingresos', '2026-11-01', '2026-11-30', 'barras', '');
+

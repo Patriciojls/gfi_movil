@@ -70,6 +70,11 @@ class DashboardScreen extends StatelessWidget {
                 onTap: () => Navigator.pushNamed(context, '/metas'),
               ),
               ListTile(
+                leading: const Icon(Icons.bar_chart, color: Colors.white),
+                title: const Text("Reportes", style: TextStyle(color: Colors.white)),
+                onTap: () => Navigator.pushNamed(context, '/reportes'),
+              ),
+              ListTile(
                 leading: const Icon(Icons.reviews, color: Colors.white),
                 title: const Text("Testimonios", style: TextStyle(color: Colors.white)),
                 onTap: () => Navigator.pushNamed(context, '/testimonios'),

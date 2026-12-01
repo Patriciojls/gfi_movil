@@ -10,6 +10,7 @@ import 'src/modulos/ingresos/screens/ingreso_screen.dart';
 import 'src/modulos/egresos/screens/egresos_screen.dart';
 import 'src/modulos/deudas/screens/lista_deudas_screen.dart';
 import 'src/modulos/metas/screens/metas_ahorro_screen.dart';
+import 'src/modulos/reportes/screens/reportes_screen.dart';
 import 'src/screens/testimonios/testimonios_screen.dart';
 
 void main() {
@@ -46,6 +47,7 @@ class GfiApp extends StatelessWidget {
         '/egresos': (context) => const EgresosScreen(),
         '/deudas': (context) => const ListaDeudasScreen(),
         '/metas': (context) => const MetasAhorroScreen(),
+        '/reportes': (context) => const ReportesScreen(),
         '/testimonios': (context) => const TestimoniosScreen(),
         '/membresia': (context) => const MembresiaScreen(),
       },

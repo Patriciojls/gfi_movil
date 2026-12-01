@@ -1,6 +1,6 @@
 # GFI Móvil — Gestión Financiera Integral
 
-Aplicación móvil en **Flutter** para que freelancers y microemprendedores lleven el control de su dinero. Tiene cuatro módulos conectados a una API REST en **PHP + MySQL**, protegida con **JWT**:
+Aplicación móvil en **Flutter** para que freelancers y microemprendedores lleven el control de su dinero. Tiene cinco módulos conectados a una API REST en **PHP + MySQL**, protegida con **JWT**:
 
 | Módulo | Qué hace |
 |---|---|
@@ -8,6 +8,7 @@ Aplicación móvil en **Flutter** para que freelancers y microemprendedores llev
 | **Egresos** | Registrar los gastos, con un resumen del mes, el promedio y el total del año |
 | **Deudas** | Llevar el control de las deudas, los pagos mensuales y los meses restantes |
 | **Metas de ahorro** | Crear metas y dar seguimiento a su progreso |
+| **Reportes** | Guardar reportes por rango de fechas y ver el resumen de ingresos, egresos y balance en gráfica de barras o circular |
 
 Cada usuario inicia sesión y **solo ve y modifica sus propios datos**.
 
@@ -23,20 +24,21 @@ gfi_movil/
 │       └── src/
 │           ├── config/             api_config.dart (IP), api_cliente.dart (token), sesion.dart, auth_repository.dart
 │           ├── screens/            Splash, login, registro, dashboard, membresía, testimonios
-│           └── modulos/            ingresos · egresos · deudas · metas (models, repositories, screens)
+│           └── modulos/            ingresos · egresos · deudas · metas · reportes (models, repositories, screens)
 ├── apis/gfi_api/                   API REST en PHP (se copia a C:\xampp\htdocs)
 │   ├── composer.json               firebase/php-jwt + guzzlehttp/guzzle
 │   └── app/
 │       ├── configs/ConexionBD.php  Conexión PDO a gfi_movil_db
-│       ├── models/                 Usuario, Ingreso, Egreso, Deuda, Meta (todo el SQL y las validaciones)
+│       ├── models/                 Usuario, Ingreso, Egreso, Deuda, Meta, Reporte (todo el SQL y las validaciones)
 │       └── api/
 │           ├── route.php           Entrada única: ?controller=...&action=...&id=...
 │           ├── TokenJWT.php        Genera y valida el token (dura 1 hora)
 │           ├── api_login.php       Login -> devuelve el token
 │           ├── api_registro.php    Crear cuenta (sin token)
-│           ├── api_ingresos.php  api_egresos.php  api_deudas.php  api_metas.php
+│           ├── api_ingresos.php  api_egresos.php  api_deudas.php  api_metas.php  api_reportes.php
 │           └── controllers/        ClienteApi (Guzzle) + un controlador por módulo
-└── bds/gfi_movil_db.sql            Base de datos con usuarios, las 4 tablas y datos de prueba
+├── bds/gfi_movil_db.sql            Base de datos completa con datos de prueba
+└── bds/agregar_reportes.sql        Solo agrega la tabla de reportes a una base existente
 ```
 
 **Flujo de una petición:**
@@ -106,7 +108,7 @@ Base: `http://localhost/gfi_api/app/api/route.php`
    Para crear una cuenta: `POST ?controller=registro&action=create` con `{"nombre": "...", "correo": "...", "contrasena": "..."}` (no lleva token).
 2. En las demás peticiones se manda el encabezado `Authorization: Bearer <token>` (en Postman: pestaña *Authorization* → *Bearer Token*). El token dura **1 hora**.
 
-| Acción | Método | URL (`controller` = ingresos, egresos, deudas o metas) |
+| Acción | Método | URL (`controller` = ingresos, egresos, deudas, metas o reportes) |
 |---|---|---|
 | Listar | GET | `?controller=ingresos&action=index` |
 | Ver uno | GET | `?controller=ingresos&action=show&id=1` |
@@ -122,6 +124,7 @@ Campos del JSON por módulo:
 | egresos | `fecha` (AAAA-MM-DD), `categoria`, `descripcion`, `monto` (> 0) |
 | deudas | `nombreDeuda`, `montoTotal`, `saldoPendiente`, `tasaInteresAnual`, `pagoMensual`, `mesesRestantes`, `fechaProximoPago` |
 | metas | `titulo`, `actual`, `total` (> 0), `fecha` |
+| reportes | `titulo`, `tipo` (ingresos, egresos o balance), `fecha_inicio`, `fecha_fin`, `tipo_grafica` (barras o circular), `observaciones`. El `show` incluye `resumen` con los totales calculados |
 
 Respuestas: `{"status": "success" | "error", "message": "...", "data": ...}` con códigos 200, 201, 400, 401, 404, 405 y 500.
 El detalle de las pruebas está en [`apis/gfi_api/PRUEBAS_API.md`](apis/gfi_api/PRUEBAS_API.md).

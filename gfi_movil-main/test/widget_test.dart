@@ -9,6 +9,7 @@ import 'package:gfi_movil/src/modulos/deudas/models/deuda.dart';
 import 'package:gfi_movil/src/modulos/egresos/models/egreso.dart';
 import 'package:gfi_movil/src/modulos/ingresos/models/ingreso_model.dart';
 import 'package:gfi_movil/src/modulos/metas/models/meta_model.dart';
+import 'package:gfi_movil/src/modulos/reportes/models/reporte_model.dart';
 
 void main() {
   test('Deuda: lee el JSON de la API y calcula los meses restantes', () {
@@ -104,5 +105,35 @@ void main() {
     Sesion.token = null;
     SharedPreferences.setMockInitialValues({});
     expect(await Sesion.restaurar(), isFalse);
+  });
+
+  test('Reporte: lee el JSON de la API y lo convierte de vuelta', () {
+    final reporte = Reporte.fromJson({
+      'id': 1,
+      'titulo': 'Balance de noviembre',
+      'tipo': 'balance',
+      'fecha_inicio': '2026-11-01',
+      'fecha_fin': '2026-11-30',
+      'tipo_grafica': 'barras',
+      'observaciones': '',
+      'fecha_creacion': '2026-12-01 08:17:44',
+    });
+    expect(reporte.fechaFin.day, 30);
+    expect(reporte.toJson()['fecha_inicio'], '2026-11-01');
+  });
+
+  test('ResumenReporte: lee totales y categorías', () {
+    final resumen = ResumenReporte.fromJson({
+      'total_ingresos': 12350.5,
+      'total_egresos': 9149,
+      'balance': 3201.5,
+      'categorias': [
+        {'categoria': 'Renta', 'total': 5500},
+        {'categoria': 'Comida', 'total': '2150.00'},
+      ],
+    });
+    expect(resumen.balance, 3201.5);
+    expect(resumen.categorias.length, 2);
+    expect(resumen.categorias[1].total, 2150.0);
   });
 }

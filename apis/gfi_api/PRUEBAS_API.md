@@ -34,20 +34,20 @@ Para probar "id de otro usuario" se usan los registros de `prueba@gfi.com` (usua
 
 ## Por módulo
 
-Cambia `X` por `ingresos`, `egresos`, `deudas` o `metas`. Ids del usuario 2 (para la prueba 6): ingresos `4`, egresos `5`, deudas `2`, metas `2`.
+Cambia `X` por `ingresos`, `egresos`, `deudas`, `metas` o `reportes`. Ids del usuario 2 (para la prueba 6): ingresos `4`, egresos `5`, deudas `2`, metas `2`, reportes `3`.
 
 | # | Petición | Body | Esperado | Probado |
 |---|---|---|---|---|
-| 1 | GET `?controller=X&action=index` | | 200 | ✅ los 4 |
-| 2 | GET index **sin token** | | 401 | ✅ los 4 |
-| 3 | DELETE `?controller=X&action=index` (método equivocado) | | 405 | ✅ los 4 |
-| 4 | POST `?controller=X&action=create` con datos inválidos | ver abajo | 400 | ✅ los 4 |
-| 5 | GET `?controller=X&action=show&id=999999` | | 404 | ✅ los 4 |
-| 6 | PUT / DELETE con `id` de otro usuario | | 404 | ✅ los 4 |
-| 7 | PUT `?controller=X&action=update` **sin id** | | 400 | ✅ los 4 |
-| 8 | POST create válido | ver abajo | 201 | ✅ los 4 |
-| 9 | PUT `?controller=X&action=update&id=<nuevo>` válido | ver abajo | 200 | ✅ los 4 |
-| 10 | DELETE `?controller=X&action=delete&id=<nuevo>` | | 200 | ✅ los 4 |
+| 1 | GET `?controller=X&action=index` | | 200 | ✅ los 5 |
+| 2 | GET index **sin token** | | 401 | ✅ los 5 |
+| 3 | DELETE `?controller=X&action=index` (método equivocado) | | 405 | ✅ los 5 |
+| 4 | POST `?controller=X&action=create` con datos inválidos | ver abajo | 400 | ✅ los 5 |
+| 5 | GET `?controller=X&action=show&id=999999` | | 404 | ✅ los 5 |
+| 6 | PUT / DELETE con `id` de otro usuario | | 404 | ✅ los 5 |
+| 7 | PUT `?controller=X&action=update` **sin id** | | 400 | ✅ los 5 |
+| 8 | POST create válido | ver abajo | 201 | ✅ los 5 |
+| 9 | PUT `?controller=X&action=update&id=<nuevo>` válido | ver abajo | 200 | ✅ los 5 |
+| 10 | DELETE `?controller=X&action=delete&id=<nuevo>` | | 200 | ✅ los 5 |
 | 11 | Token vencido / firmado con otra clave | | 401 | ✅ |
 | 12 | Usuario sin suscripción | | 403 | No aplica (la app no tiene suscripciones) |
 
@@ -68,6 +68,11 @@ Cambia `X` por `ingresos`, `egresos`, `deudas` o `metas`. Ids del usuario 2 (par
 **metas**
 - Válido: `{"titulo":"Laptop","actual":0,"total":15000,"fecha":"2027-03-01"}`
 - Inválido: `{"titulo":"","total":0}`
+
+**reportes**
+- Válido: `{"titulo":"Gastos de diciembre","tipo":"egresos","fecha_inicio":"2026-12-01","fecha_fin":"2026-12-31","tipo_grafica":"circular","observaciones":""}`
+- Inválido: `{"titulo":"X","tipo":"otro","fecha_inicio":"2026-12-01","fecha_fin":"2026-11-01"}`
+- `GET ?controller=reportes&action=show&id=1` devuelve el reporte con `resumen`: `total_ingresos`, `total_egresos`, `balance` y `categorias` (con los datos de prueba: 12350.5, 9149 y 3201.5).
 
 > Aunque mandes `idUsuario` en el body, la API lo ignora: el usuario siempre sale del token.
 

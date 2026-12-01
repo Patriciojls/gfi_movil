@@ -20,6 +20,7 @@ require_once __DIR__ . '/controllers/IngresosController.php';
 require_once __DIR__ . '/controllers/EgresosController.php';
 require_once __DIR__ . '/controllers/DeudasController.php';
 require_once __DIR__ . '/controllers/MetasController.php';
+require_once __DIR__ . '/controllers/ReportesController.php';
 
 function responder($codigo, $datos) {
     http_response_code($codigo);
@@ -55,7 +56,8 @@ $controladores = [
     'ingresos' => IngresosController::class,
     'egresos' => EgresosController::class,
     'deudas' => DeudasController::class,
-    'metas' => MetasController::class
+    'metas' => MetasController::class,
+    'reportes' => ReportesController::class
 ];
 
 // Acciones permitidas y su metodo HTTP
@@ -65,7 +67,8 @@ $acciones = [
     'ingresos' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE'],
     'egresos' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE'],
     'deudas' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE'],
-    'metas' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE']
+    'metas' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE'],
+    'reportes' => ['index' => 'GET', 'show' => 'GET', 'create' => 'POST', 'update' => 'PUT', 'delete' => 'DELETE']
 ];
 
 // Acciones que piden id en la URL
@@ -75,7 +78,8 @@ $accionesConId = [
     'ingresos' => ['show', 'update', 'delete'],
     'egresos' => ['show', 'update', 'delete'],
     'deudas' => ['show', 'update', 'delete'],
-    'metas' => ['show', 'update', 'delete']
+    'metas' => ['show', 'update', 'delete'],
+    'reportes' => ['show', 'update', 'delete']
 ];
 
 if (!is_string($controller) || !is_string($action) || !isset($acciones[$controller][$action])) {
