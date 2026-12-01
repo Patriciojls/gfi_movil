@@ -1,6 +1,9 @@
 // Pruebas básicas de los modelos de GFI.
 // Ejecutar con: flutter test
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gfi_movil/src/config/sesion.dart';
 import 'package:gfi_movil/src/config/api_config.dart';
 import 'package:gfi_movil/src/modulos/deudas/models/deuda.dart';
 import 'package:gfi_movil/src/modulos/egresos/models/egreso.dart';
@@ -73,5 +76,33 @@ void main() {
     expect(uri.queryParameters['action'], 'update');
     expect(uri.queryParameters['id'], '5');
     expect(ApiConfig.ruta('metas', 'index').queryParameters.containsKey('id'), isFalse);
+  });
+
+  // Arma un token JWT de prueba que vence en [segundos] (negativo = ya vencido)
+  String tokenDePrueba(int segundos) {
+    String parte(Map<String, dynamic> m) => base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
+    final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + segundos;
+    return '${parte({'typ': 'JWT', 'alg': 'HS256'})}.${parte({'exp': exp, 'data': {'idUsuario': 1}})}.firma';
+  }
+
+  test('Sesion: recupera el token guardado si sigue vigente', () async {
+    SharedPreferences.setMockInitialValues({'gfi_token': tokenDePrueba(3600), 'gfi_nombre': 'Demo'});
+    expect(await Sesion.restaurar(), isTrue);
+    expect(Sesion.nombre, 'Demo');
+  });
+
+  test('Sesion: descarta el token guardado si ya venció', () async {
+    Sesion.token = null;
+    SharedPreferences.setMockInitialValues({'gfi_token': tokenDePrueba(-10)});
+    expect(await Sesion.restaurar(), isFalse);
+    expect(Sesion.activa, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('gfi_token'), isNull);
+  });
+
+  test('Sesion: sin sesión guardada pide iniciar sesión', () async {
+    Sesion.token = null;
+    SharedPreferences.setMockInitialValues({});
+    expect(await Sesion.restaurar(), isFalse);
   });
 }

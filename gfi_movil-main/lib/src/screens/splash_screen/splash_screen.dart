@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:gfi_movil/src/config/sesion.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -14,12 +15,20 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Después de 4 segundos navega al Login
-    Future.delayed(const Duration(seconds: 4), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed("/login_screen");
-      }
-    });
+    _decidirPantalla();
+  }
+
+  // Mientras se ve la animación (4 segundos) se revisa si hay una sesión guardada.
+  // Si el token sigue vigente va directo al Dashboard; si no, al Login.
+  Future<void> _decidirPantalla() async {
+    final resultados = await Future.wait([
+      Sesion.restaurar(),
+      Future.delayed(const Duration(seconds: 4), () => true),
+    ]);
+    final haySesion = resultados.first;
+
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed(haySesion ? '/dashboard' : '/login_screen');
   }
 
   @override

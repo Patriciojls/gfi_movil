@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 /// Todas las peticiones entran por un solo archivo: route.php
 ///   route.php?controller=<modulo>&action=<accion>&id=<id>
 class ApiConfig {
-  static const String ipServidor = '10.0.2.2';
+  static const String ipServidor = '192.168.69.143';
 
   /// Carpeta de la API dentro de C:\xampp\htdocs
   static const String carpetaApi = 'gfi_api';
