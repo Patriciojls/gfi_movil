@@ -1,32 +1,43 @@
 import 'package:flutter/material.dart';
-import 'src/config/api_cliente.dart';
-import 'package:gfi_movil/src/screens/membresia/membresia_screen.dart';
-import 'package:gfi_movil/src/screens/splash_screen/splash_screen.dart';
-import 'src/screens/auth/login_screen.dart';
-import 'src/screens/auth/registro_screen.dart';
-import 'src/screens/home/dashboard_screen.dart';
-// Módulos conectados a la API (lib/src/modulos)
-import 'src/modulos/ingresos/screens/ingreso_screen.dart';
-import 'src/modulos/egresos/screens/egresos_screen.dart';
-import 'src/modulos/deudas/screens/lista_deudas_screen.dart';
-import 'src/modulos/metas/screens/metas_ahorro_screen.dart';
-import 'src/modulos/reportes/screens/reportes_screen.dart';
-import 'src/screens/testimonios/testimonios_screen.dart';
+import 'package:gfi_movil/config/api_config.dart';
+import 'package:gfi_movil/screens/dashboard_screen/dashboard_screen.dart';
+import 'package:gfi_movil/screens/deuda_screen/deuda_screen.dart';
+import 'package:gfi_movil/screens/egreso_screen/egreso_screen.dart';
+import 'package:gfi_movil/screens/ingreso_screen/ingreso_screen.dart';
+import 'package:gfi_movil/screens/login_screen/login_screen.dart';
+import 'package:gfi_movil/screens/membresia_screen/membresia_screen.dart';
+import 'package:gfi_movil/screens/meta_screen/meta_screen.dart';
+import 'package:gfi_movil/screens/register_screen/register_screen.dart';
+import 'package:gfi_movil/screens/reporte_screen/reporte_screen.dart';
+import 'package:gfi_movil/screens/splash_screen/splash_screen.dart';
+import 'package:gfi_movil/screens/testimonios_screen/testimonios_screen.dart';
 
 void main() {
-  runApp(const GfiApp());
+  runApp(const MyApp());
 }
 
-class GfiApp extends StatelessWidget {
-  const GfiApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
+  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      // Permiten regresar al login si el token expira (ver ApiCliente)
-      navigatorKey: ApiCliente.navigatorKey,
-      scaffoldMessengerKey: ApiCliente.mensajeroKey,
+      // Permite regresar al login cuando el token vence (ver ApiConfig.sesionExpirada)
+      navigatorKey: ApiConfig.navigatorKey,
+      routes: {
+        "/login_screen": (context) => const LoginScreen(),
+        "/register_screen": (context) => const RegisterScreen(),
+        "/dashboard_screen": (context) => const DashboardScreen(),
+        "/ingreso_screen": (context) => const IngresoScreen(),
+        "/egreso_screen": (context) => const EgresoScreen(),
+        "/deuda_screen": (context) => const DeudaScreen(),
+        "/meta_screen": (context) => const MetaScreen(),
+        "/reporte_screen": (context) => const ReporteScreen(),
+        "/testimonios_screen": (context) => const TestimoniosScreen(),
+        "/membresia_screen": (context) => const MembresiaScreen(),
+      },
       title: 'GFI - Gestión Financiera Integral',
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -37,20 +48,7 @@ class GfiApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      initialRoute: '/splash',
-      routes: {
-        '/splash': (context) => const SplashScreen(),
-        '/login_screen': (context) => const LoginScreen(),
-        '/registro_screen': (context) => const RegistroScreen(),
-        '/dashboard': (context) => const DashboardScreen(),
-        '/ingresos': (context) => const IngresoScreen(),
-        '/egresos': (context) => const EgresosScreen(),
-        '/deudas': (context) => const ListaDeudasScreen(),
-        '/metas': (context) => const MetasAhorroScreen(),
-        '/reportes': (context) => const ReportesScreen(),
-        '/testimonios': (context) => const TestimoniosScreen(),
-        '/membresia': (context) => const MembresiaScreen(),
-      },
+      home: const SplashScreen(),
     );
   }
 }

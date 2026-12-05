@@ -19,12 +19,14 @@ Cada usuario inicia sesión y **solo ve y modifica sus propios datos**.
 ```
 gfi_movil/
 ├── gfi_movil-main/                 App Flutter
-│   └── lib/
-│       ├── main.dart               Rutas de la app
-│       └── src/
-│           ├── config/             api_config.dart (IP), api_cliente.dart (token), sesion.dart, auth_repository.dart
-│           ├── screens/            Splash, login, registro, dashboard, membresía, testimonios
-│           └── modulos/            ingresos · egresos · deudas · metas · reportes (models, repositories, screens)
+│   └── lib/                        (misma estructura que el proyecto de clase)
+│       ├── main.dart               Rutas de la app (home: SplashScreen)
+│       ├── config/                 api_config.dart: IP, URL de route.php y token JWT (shared_preferences)
+│       ├── data/
+│       │   ├── models/             <modulo>_model/: usuario, ingreso, egreso, deuda, meta, reporte
+│       │   └── repositories/       <modulo>_repository/: login, register, ingreso, egreso, deuda, meta, reporte
+│       └── screens/                <modulo>_screen/: splash, login, register, dashboard, ingreso, egreso,
+│                                   deuda, meta, reporte, membresia, testimonios (lista + form + detalle)
 ├── apis/gfi_api/                   API REST en PHP (se copia a C:\xampp\htdocs)
 │   ├── composer.json               firebase/php-jwt + guzzlehttp/guzzle
 │   └── app/
@@ -84,7 +86,7 @@ flutter run -d chrome
 ```
 Inicia sesión con un usuario de prueba.
 
-**Dirección del servidor:** se configura en `lib/src/config/api_config.dart`:
+**Dirección del servidor:** se configura en `lib/config/api_config.dart`:
 
 | Dónde pruebas | Valor de `ipServidor` |
 |---|---|

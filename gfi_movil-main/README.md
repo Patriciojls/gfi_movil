@@ -10,4 +10,4 @@ flutter pub get
 flutter run -d chrome
 ```
 
-La dirección del servidor se configura en `lib/src/config/api_config.dart`.
+La dirección del servidor se configura en `lib/config/api_config.dart`.
